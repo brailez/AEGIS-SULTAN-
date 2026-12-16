@@ -1,0 +1,148 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  FileText,
+  Globe,
+  ListChecks,
+  Lock,
+  Network,
+  OctagonX,
+  ScrollText,
+  ShieldCheck,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { AegisLogo } from "@/components/aegis-logo";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+
+const TITLE = "AEGIS — Security assessment for systems you are permitted to check";
+const DESCRIPTION =
+  "Add the systems you have permission to assess, run safe DNS, connection and web security checks, and download clear reports.";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Index,
+});
+
+const CAPABILITIES = [
+  { icon: ListChecks, title: "Scope and diagnostics", text: "Every run first confirms the target is on your permitted list, public and reachable." },
+  { icon: Globe, title: "Safe DNS checks", text: "Reads public records for email spoofing protection and certificate rules." },
+  { icon: Network, title: "Controlled connectivity", text: "Checks that the site answers and moves visitors from HTTP to HTTPS." },
+  { icon: Lock, title: "TLS inspection", text: "Checks that the certificate is accepted and that HTTPS is enforced." },
+  { icon: ShieldCheck, title: "Web security checks", text: "Reads response headers and cookies for missing browser protections." },
+  { icon: FileText, title: "Clear reports", text: "Findings ranked by risk, downloadable as Markdown, HTML or JSON." },
+];
+
+const PRINCIPLES = [
+  "Only systems you have explicit permission to assess.",
+  "Nothing outside your permitted list is ever contacted.",
+  "Every request has a timeout, and requests are paced.",
+  "An emergency stop halts a run at once.",
+  "No destructive testing, stealth, persistence or credential theft.",
+  "Every action is written to a log you can read.",
+];
+
+function Index() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
+          <AegisLogo />
+          <Button asChild size="sm" variant={signedIn ? "default" : "outline"}>
+            {signedIn ? <Link to="/dashboard">Open dashboard</Link> : <Link to="/auth">Sign in</Link>}
+          </Button>
+        </div>
+      </header>
+
+      <main>
+        <section className="bg-grid border-b border-border">
+          <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+            <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary">
+              Automated Evaluation and Guided Inspection System
+            </p>
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-6xl">
+              Know the security condition of the systems you look after.
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
+              AEGIS brings a set of safe, defensive checks into one place and turns the results into
+              findings you can read and act on.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                {signedIn ? (
+                  <Link to="/dashboard">Open dashboard</Link>
+                ) : (
+                  <Link to="/auth">Start an assessment</Link>
+                )}
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
+            What it checks
+          </h2>
+          <div className="mt-6 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="bg-card p-6">
+                <Icon className="size-5 text-primary" aria-hidden="true" />
+                <h3 className="mt-4 font-medium text-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="border-t border-border">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1fr_1.4fr]">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                Built inside strict safety boundaries
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                AEGIS is a defensive tool. It looks, it does not touch.
+              </p>
+              <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-2">
+                  <OctagonX className="size-4 text-destructive" aria-hidden="true" /> Emergency stop
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <ScrollText className="size-4 text-primary" aria-hidden="true" /> Open log
+                </span>
+              </div>
+            </div>
+            <ol className="divide-y divide-border rounded-md border border-border bg-card">
+              {PRINCIPLES.map((principle, i) => (
+                <li key={principle} className="flex gap-4 px-5 py-4 text-sm text-foreground">
+                  <span className="font-mono text-primary">{String(i + 1).padStart(2, "0")}</span>
+                  {principle}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-5 py-6 font-mono text-xs text-muted-foreground">
+          AEGIS v0.1 · Use only on systems you are authorised to assess.
+        </div>
+      </footer>
+    </div>
+  );
+}
